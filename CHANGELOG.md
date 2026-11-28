@@ -12,6 +12,10 @@ Write entries under «Unreleased» as you work; `task release:patch|minor|major`
 
 ## [Unreleased]
 
+---
+
+## [3.0.0] — 2026-11-28
+
 ### Changed
 
 - The site moves to its own domain, `aggiovato.dev`: canonical links, hreflang, the sitemap, feeds,
