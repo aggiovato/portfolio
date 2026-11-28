@@ -1,2 +1,9 @@
 # Static redirects, read by Cloudflare Workers assets and Netlify. Common guesses for the sitemap point to the one Astro generates.
 /sitemap.xml  /sitemap-index.xml  301
+# Super 3T's case study moved with its repository's rename (super-tic-tac-toe → super3t).
+/work/super-3t      /work/super3t/     301
+/work/super-3t/     /work/super3t/     301
+/es/work/super-3t   /es/work/super3t/  301
+/es/work/super-3t/  /es/work/super3t/  301
+/it/work/super-3t   /it/work/super3t/  301
+/it/work/super-3t/  /it/work/super3t/  301

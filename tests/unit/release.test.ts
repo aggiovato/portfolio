@@ -76,15 +76,15 @@ describe('planSync', () => {
   });
 
   it('skips a project that has no case study yet', () => {
-    const plan = planSync(aRelease({ slug: 'super-3t' }), { hasCaseStudy: () => false });
-    expect(plan).toMatchObject({ action: 'skip', slug: 'super-3t' });
+    const plan = planSync(aRelease({ slug: 'super3t' }), { hasCaseStudy: () => false });
+    expect(plan).toMatchObject({ action: 'skip', slug: 'super3t' });
   });
 
   it.each([
     ['a pre-release', { version: '1.0.0-beta.1' }],
     ['a leading v', { version: 'v0.15.0' }],
     ['a date that is not a day', { releasedAt: '25/11/2026' }],
-    ['a link that is not a URL', { links: { demo: 'super-3t' } }],
+    ['a link that is not a URL', { links: { demo: 'super3t' } }],
     ['an unknown status', { status: 'shipped' }],
   ])('rejects %s', (_, patch) => {
     expect(planSync({ ...aRelease(), ...patch }, always).action).toBe('invalid');

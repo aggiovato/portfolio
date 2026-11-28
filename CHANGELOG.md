@@ -12,6 +12,12 @@ Write entries under «Unreleased» as you work; `task release:patch|minor|major`
 
 ## [Unreleased]
 
+### Changed
+
+- Super 3T's case study moves to `/work/super3t/` (and `/es/`, `/it/`), following its repository's
+  rename to `aggiovato/super3t`; the old `/work/super-3t/` URLs redirect permanently. Its demo
+  link points to `super3t.aggiovato.dev` and its code link to the renamed repository.
+
 ---
 
 ## [2.3.0] — 2026-11-26
