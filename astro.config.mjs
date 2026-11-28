@@ -37,8 +37,8 @@ const keystaticTrailingSlash = {
 };
 
 // Production URL: canonical links, hreflang, sitemap, share images and the notes feeds are built
-// from it. Change it here (and in Cloudflare) when a custom domain is added.
-const SITE_URL = 'https://portfolio.aggiovato.workers.dev';
+// from it. The same domain is attached to the Worker in wrangler.jsonc (`routes`).
+const SITE_URL = 'https://aggiovato.dev';
 
 export default defineConfig({
   site: SITE_URL,

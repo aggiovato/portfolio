@@ -103,7 +103,8 @@ jobs:
             wrangler=(npx -y wrangler@4.158.0)
             if [ "$ENVIRONMENT" = "production" ]; then
               "${wrangler[@]}" deploy --message "$MESSAGE" | tee deploy.log
-              url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+              # Production answers only on its custom domain (wrangler.jsonc), never on workers.dev.
+              url=https://aggiovato.dev
             else
               "${wrangler[@]}" versions upload --preview-alias "$ALIAS" --message "$MESSAGE" | tee deploy.log
               url=$(grep -oE "https://$ALIAS-[a-z0-9.-]+\.workers\.dev" deploy.log | head -1)
