@@ -12,6 +12,10 @@ Write entries under «Unreleased» as you work; `task release:patch|minor|major`
 
 ## [Unreleased]
 
+---
+
+## [2.3.1] — 2026-11-28
+
 ### Changed
 
 - Super 3T's case study moves to `/work/super3t/` (and `/es/`, `/it/`), following its repository's
