@@ -52,7 +52,7 @@ opens or refreshes one `broken-links` issue; it never blocks CI.
 
 ## Sharing and newsletter
 
-- Site URL: `SITE_URL` in `astro.config.mjs` (`https://portfolio.aggiovato.workers.dev` until a custom domain);
+- Site URL: `SITE_URL` in `astro.config.mjs` (`https://aggiovato.dev`, the Worker's custom domain in `wrangler.jsonc`; no `workers.dev` address);
   canonical links, hreflang, sitemap, feeds and share images derive from it. `robots.txt` is an endpoint.
 - Share images: `src/lib/share-image.ts` makes every page's `og:image` a 1200×630 JPEG (the cover
   fitted whole, or `src/assets/og/default-<locale>.png`, rendered by `scripts/og-default.mjs`).
