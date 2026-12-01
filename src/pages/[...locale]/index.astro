@@ -8,6 +8,8 @@ import ContactCTA from '../../components/ContactCTA.astro';
 import Watermark from '../../components/Watermark.astro';
 import HorizonArc from '../../components/HorizonArc.astro';
 import { getFeaturedProjects, projectPath } from '../../lib/content/projects';
+import { getSkillTree } from '../../lib/content/skills';
+import { stackFacts } from '../../lib/content/skill-utils';
 import { site } from '../../data/site';
 import { localeParams, localizePath, resolveLocale, useTranslations } from '../../i18n';
 
@@ -19,6 +21,9 @@ const featured = await getFeaturedProjects(locale, 8);
 // The first featured case study (by featuredOrder), shown under the hero's tagline.
 const [top] = featured;
 const latest = top && { title: top.data.title, href: projectPath(top) };
+// The logos that cross the hero sky, with the facts their cards show (About's skill tree).
+const skills = await getSkillTree(locale);
+const stack = skills ? stackFacts(skills) : [];
 
 const process = [
   { title: t('home.process1Title'), body: t('home.process1Body') },
@@ -28,7 +33,7 @@ const process = [
 ---
 
 <BaseLayout sky={false}>
-  <Hero latest={latest} />
+  <Hero latest={latest} stack={stack} />
 
   <section class="section section--projects work" aria-labelledby="work-title">
     <HorizonArc />
