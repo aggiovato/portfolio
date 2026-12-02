@@ -1,7 +1,7 @@
 {
   "slug": "super3t",
   "status": "active",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "releasedAt": "2026-12-02",
   "links": {
     "demo": "https://super3t.aggiovato.dev",
@@ -9,7 +9,7 @@
   },
   "source": {
     "repository": "aggiovato/super3t",
-    "commit": "afe9822",
-    "run": "https://github.com/aggiovato/super3t/actions/runs/46883335870"
+    "commit": "41ef0fe",
+    "run": "https://github.com/aggiovato/super3t/actions/runs/46979573363"
   }
 }
