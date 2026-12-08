@@ -3,6 +3,7 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { withoutEmptyMedia } from './lib/content/project-utils';
 import { projectLinks, projectStatus, releaseSchema } from './lib/content/release';
+import { techIds } from './data/tech-icons';
 
 /**
  * Project contract — docs/especificacion.md §12.
@@ -131,6 +132,10 @@ const skills = defineCollection({
                 id,
                 name: z.string().min(1),
                 summary: z.string().min(1).max(80),
+                /** The logos this technology sends across the home hero (HeroMeteors), with when it is used. */
+                stack: z
+                  .array(z.object({ id: z.enum(techIds), when: z.string().min(1).max(150) }))
+                  .optional(),
                 branches: z
                   .array(z.object({ name: z.string().min(1), when: z.string().min(1).max(220) }))
                   .min(1),

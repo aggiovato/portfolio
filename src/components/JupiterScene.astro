@@ -11,9 +11,11 @@
  * outline from r≈550), softened edge, limb darkened towards deep lavender and flipped
  * horizontally so the Great Red Spot faces the left limb. Spot ≈ (38 %, 62 %).
  */
-import { Picture } from 'astro:assets';
 import LogoMark from './LogoMark.astro';
-import jupiter from '../assets/hero/jupiter.png';
+import jupiter480 from '../assets/hero/jupiter-480.avif?url';
+import jupiter720 from '../assets/hero/jupiter-720.avif?url';
+import jupiter1098 from '../assets/hero/jupiter-1098.avif?url';
+import jupiterFallback from '../assets/hero/jupiter-1098.webp?url';
 import { resolveLocale, useTranslations } from '../i18n';
 
 const t = useTranslations(resolveLocale(Astro.currentLocale));
@@ -21,17 +23,23 @@ const t = useTranslations(resolveLocale(Astro.currentLocale));
 
 <div class="scene" aria-hidden="true">
   <div class="planet">
-    <Picture
-      src={jupiter}
-      formats={['avif', 'webp']}
-      fallbackFormat="webp"
-      widths={[480, 720, 1098]}
-      sizes="(min-width: 1024px) clamp(660px, 56vw, 960px), 150vw"
-      alt=""
-      loading="eager"
-      fetchpriority="high"
-      class="planet-img"
-    />
+    {/* Ship pre-encoded variants so the first dev request does not have to run the AVIF encoder. */}
+    <picture>
+      <source
+        type="image/avif"
+        srcset={`${jupiter480} 480w, ${jupiter720} 720w, ${jupiter1098} 1098w`}
+        sizes="(min-width: 1024px) clamp(660px, 56vw, 960px), (min-width: 640px) 110vw, 150vw"
+      />
+      <img
+        src={jupiterFallback}
+        width="1098"
+        height="1098"
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+        class="planet-img"
+      />
+    </picture>
 
     <div class="rocket" data-arrival>
       <LogoMark size={40} />
