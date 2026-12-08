@@ -2,7 +2,7 @@
  * Hero meteorites (HeroMeteors.astro, src/scripts/hero/meteors.ts): pure geometry and physics, no
  * DOM, unit-tested on their own. Everything in hero pixels and seconds.
  *
- * - A meteorite falls from the top edge towards Jupiter's upper-left limb, through the strip of sky
+ * - A meteorite falls from different points on the top edge towards Jupiter's upper limb, through the strip of sky
  *   between the text and the planet, and disappears behind the disc (the layer sits under it).
  * - Gravity is the rocket's law (a = GM/r², src/lib/flight/gravity.ts) with GM solved per meteorite
  *   so it reaches the limb ~1.6× faster than it entered: farther objects look slower, not lighter.
@@ -19,8 +19,8 @@ const SPIN: Record<(typeof SIZES)[number], number> = { 32: 14, 44: 10, 60: 6 };
 /** Speed at the limb over speed at entry. */
 const SPEED_UP = 1.6;
 /** Where on the limb they may disappear: degrees, screen axes (y down), upper-left quadrant. */
-const LIMB_FROM = 200;
-const LIMB_TO = 248;
+const LIMB_FROM = 188;
+const LIMB_TO = 268;
 
 export interface Meteor {
   id: string;
@@ -76,25 +76,31 @@ export function createDeck<T>(items: readonly T[], rng: Rng): () => T {
 export function spawn(id: string, sky: Sky, rng: Rng): Meteor | null {
   const { planet } = sky;
   const size = pick(SIZES, rng);
+  const preferRight = rng() < 0.35;
   for (let attempt = 0; attempt < 12; attempt++) {
     const deg = LIMB_FROM + rng() * (LIMB_TO - LIMB_FROM);
     const a = (deg * Math.PI) / 180;
     const target = { x: planet.c.x + Math.cos(a) * planet.R, y: planet.c.y + Math.sin(a) * planet.R };
     if (target.y < size || sky.avoid.some((p) => dist(p, target) < 70)) continue;
-    // Start on the top edge, left of the target so the fall runs down and to the right.
-    const from = sky.textRight + 48 + size / 2;
-    const to = Math.min(target.x - 60, sky.width - size);
+    // Either side of the target can supply a diagonal approach through the open sky.
+    const textEdge = sky.textRight + 48 + size / 2;
+    const fromRight = preferRight && attempt < 6;
+    const from = fromRight ? Math.max(textEdge, target.x + 55) : textEdge;
+    const to = Math.min(fromRight ? target.x + 240 : target.x - 45, sky.width - size);
     if (to <= from) continue;
     const pos = { x: from + rng() * (to - from), y: -size / 2 - 2 };
     const r0 = dist(pos, planet.c);
-    if (r0 <= planet.R) continue;
+    if (r0 <= planet.R + size / 2) continue;
+    // Skip targets on the far side of the disc from this entry point.
+    if ((pos.x - target.x) * (target.x - planet.c.x) + (pos.y - target.y) * (target.y - planet.c.y) <= 0)
+      continue;
     const v0 = SPEED[size];
     const d = dist(pos, target);
     // Long enough in view to be noticed and clicked (~4.5 s at the mean speed).
     if (d < v0 * 5.5) continue;
     // Energy: v_limb² − v0² = 2·GM·(1/R − 1/r0).
     const gm = ((SPEED_UP ** 2 - 1) * v0 * v0) / (2 * (1 / planet.R - 1 / r0));
-    return {
+    const meteor = {
       id,
       size,
       seed: 1 + Math.floor(rng() * 9999),
@@ -106,6 +112,13 @@ export function spawn(id: string, sky: Sky, rng: Rng): Meteor | null {
       age: 0,
       history: [],
     };
+    // Gravity bends the path away from the straight line to the target. Check the actual pass.
+    const probe = { ...meteor, pos: { ...meteor.pos }, vel: { ...meteor.vel }, history: [] };
+    while (!isGone(probe, sky)) {
+      if (probe.pos.x < textEdge || sky.avoid.some((p) => dist(p, probe.pos) < 40)) break;
+      step(probe, planet, 1 / 60);
+    }
+    if (probe.age > 4 && dist(probe.pos, planet.c) < planet.R - size / 2) return meteor;
   }
   return null;
 }

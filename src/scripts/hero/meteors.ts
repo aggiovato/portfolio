@@ -31,7 +31,8 @@ const FIRST_MS = 4000;
 const GAP_MS = [9000, 18000] as const;
 const RETRY_MS = 2500;
 const QUIET_AFTER_LAUNCH_MS = 2500;
-const MAX_VISIBLE = 2;
+const MAX_VISIBLE = 3;
+const GROUP_GAP_MS = 850;
 const MAX_PASSES = 12;
 const DOTS = 6;
 
@@ -95,6 +96,7 @@ export function initHeroMeteors(flight: HeroFlight): void {
   let timer = 0;
   let last = 0;
   let passes = 0;
+  let groupRemaining = 0;
   let count = 0;
   let lastLaunch = -Infinity;
   let inView = true;
@@ -182,12 +184,14 @@ export function initHeroMeteors(flight: HeroFlight): void {
   };
 
   async function launch() {
+    timer = 0;
     if (!active() || passes >= MAX_PASSES) return;
     if (selected || flying.length >= MAX_VISIBLE || performance.now() - lastLaunch < QUIET_AFTER_LAUNCH_MS) {
       schedule(RETRY_MS);
       return;
     }
     icons ??= (await import('../../data/tech-icons')).techIcons as Record<string, Icon>;
+    if (!active()) return;
     sky = measure();
     const id = nextId();
     const icon = icons[id];
@@ -215,8 +219,14 @@ export function initHeroMeteors(flight: HeroFlight): void {
     flying.push(f);
     render(f);
     passes++;
+    if (groupRemaining === 0) {
+      const roll = Math.random();
+      groupRemaining = roll < 0.15 ? 2 : roll < 0.45 ? 1 : 0;
+    } else {
+      groupRemaining--;
+    }
     run();
-    schedule(GAP_MS[0] + Math.random() * (GAP_MS[1] - GAP_MS[0]));
+    schedule(groupRemaining ? GROUP_GAP_MS : GAP_MS[0] + Math.random() * (GAP_MS[1] - GAP_MS[0]));
   }
 
   const setHot = (f: Flying | undefined, hot: boolean) => f?.el.classList.toggle('is-hot', hot);
@@ -370,7 +380,10 @@ export function initHeroMeteors(flight: HeroFlight): void {
   // ---------- When to fly ----------
   new IntersectionObserver(([entry]) => {
     inView = entry?.isIntersecting ?? true;
-    if (inView) passes = 0; // back on screen: a fresh sky
+    if (inView) {
+      passes = 0;
+      groupRemaining = 0;
+    }
     wake();
   }).observe(hero);
 

@@ -32,16 +32,18 @@ const fly = (m: Meteor, sky: Sky, seconds = 40) => {
 };
 
 describe('meteorite spawn and flight', () => {
-  it('starts on the top edge, right of the text and left of where it meets the planet', () => {
+  it('starts above the text-free sky and approaches the planet from both directions', () => {
+    const directions = new Set<number>();
     for (let seed = 1; seed < 40; seed++) {
       const sky = aSky();
       const m = spawn('a', sky, seeded(seed));
       if (!m) throw new Error('no meteorite');
       expect(m.pos.y).toBeLessThan(0);
       expect(m.pos.x - m.size / 2).toBeGreaterThanOrEqual(sky.textRight + 48);
-      expect(m.vel.x).toBeGreaterThan(0);
+      directions.add(Math.sign(m.vel.x));
       expect(m.vel.y).toBeGreaterThan(0);
     }
+    expect(directions).toEqual(new Set([-1, 1]));
   });
 
   it('never crosses the text column and disappears behind the planet, faster than it came', () => {
