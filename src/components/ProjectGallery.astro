@@ -3,8 +3,10 @@
  * Case study gallery as a «system map» (spec §10, §15, §19 «orbital map: experimental, offer an
  * equivalent list»; DESIGN.md «Orbital Gallery»).
  *
- * - Baseline (phones, no JS, reduced motion): a grid of real images with their captions, each a
- *   link to the full-resolution image (the viewer opens it when JS is on).
+ * - Baseline (no JS, reduced motion): a grid of real images with their captions, each a link to
+ *   the full-resolution image (the viewer opens it when JS is on). On phones the grid becomes a
+ *   horizontal strip that snaps image by image, with the next one peeking in, so every screenshot
+ *   is shown large enough to read and the page does not grow by a screen per image.
  * - Orbit mode (JS, ≥768px, motion allowed): Jupiter at the centre and one small moon per image
  *   on one or two tilted rings drawn with the rocket's dotted trail. A moon is a sphere textured
  *   with its own image, blurred: it carries the screen's colours, not its unreadable UI. Back moons
@@ -14,7 +16,8 @@
  *   toggle, under the pointer and off-screen (WCAG 2.2.2). Dragging a moon bends its ring and a
  *   spring brings it back (src/scripts/gallery/system.ts; maths in src/lib/gallery/).
  * - The caption list is the accessible selector; the preview opens the <dialog> viewer: zoom
- *   (wheel, pinch, buttons, double-click), pan, 90° rotation, previous/next. Keys: ← → + − R 0.
+ *   (wheel, pinch, buttons, double-click), pan, 90° rotation, previous/next, and on the unzoomed
+ *   image swipe sideways for previous/next or down to close. Keys: ← → + − R 0.
  */
 import type { ImageMetadata } from 'astro';
 import { Image, getImage } from 'astro:assets';
@@ -111,7 +114,7 @@ const items = images.map((g, i) => {
                 src={g.src}
                 alt={g.alt}
                 widths={[320, 480, 720]}
-                sizes="(min-width: 768px) 30vw, 92vw"
+                sizes="(min-width: 768px) 30vw, 84vw"
                 loading="lazy"
               />
               <span class="shot-caption">{g.caption}</span>
@@ -234,14 +237,51 @@ const items = images.map((g, i) => {
     gap: var(--space-6) var(--space-4);
   }
 
+  /* In a mixed gallery a landscape shot takes two of those columns, or it would be unreadable. */
+  .shots:has(.is-portrait) .shot:not(.is-portrait) {
+    grid-column: span 2;
+  }
+
   /* Phone screenshots keep their portrait shape. */
   .shot.is-portrait :global(img) {
     aspect-ratio: auto;
     width: 100%;
   }
 
-  .shot a:hover :global(img) {
-    border-color: var(--color-accent);
+  @media (hover: hover) {
+    .shot a:hover :global(img) {
+      border-color: var(--color-accent);
+    }
+  }
+
+  /*
+   * Phones: a strip that snaps image by image and bleeds to the screen edges, with the next image
+   * peeking in as the cue to swipe. Landscape shots take most of the width, portrait ones a little
+   * over half, so both are readable.
+   */
+  @media (max-width: 767px) {
+    .shots,
+    .shots:has(.is-portrait) {
+      --bleed: max(var(--gutter), env(safe-area-inset-left));
+      display: flex;
+      align-items: start;
+      gap: var(--space-4);
+      margin-inline: calc(-1 * var(--bleed));
+      padding: 0 var(--bleed) var(--space-4);
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: var(--bleed);
+    }
+
+    .shot {
+      flex: 0 0 84%;
+      scroll-snap-align: start;
+    }
+
+    .shot.is-portrait {
+      flex-basis: 56%;
+    }
   }
 
   .shot-caption {
@@ -554,7 +594,7 @@ const items = images.map((g, i) => {
     margin: 0;
     padding: 0;
     border: 0;
-    background: rgb(13 14 20 / 0.98);
+    background: rgb(13 14 20);
     color: var(--color-text);
     overflow: hidden;
   }
@@ -568,10 +608,13 @@ const items = images.map((g, i) => {
     background: transparent;
   }
 
+  /* A definite track, so the image's max sizes resolve against the space left by the bar. */
   .viewer-canvas {
     display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     place-items: center;
     min-height: 0;
+    padding: var(--space-4);
     overflow: hidden;
     touch-action: none;
     cursor: zoom-in;
@@ -582,11 +625,18 @@ const items = images.map((g, i) => {
   }
 
   .viewer-canvas img {
-    max-width: min(96vw, 1600px);
-    max-height: calc(100dvh - 7rem);
+    max-width: min(100%, 1600px);
+    max-height: 100%;
     border-radius: var(--radius-control);
-    transition: transform var(--duration-fast) var(--ease-out);
+    transition:
+      transform var(--duration-fast) var(--ease-out),
+      opacity var(--duration-fast) var(--ease-out);
     user-select: none;
+  }
+
+  /* While a finger drags the image it follows without lag. */
+  .viewer-canvas.is-swiping img {
+    transition: none;
   }
 
   .viewer-bar {
@@ -654,7 +704,15 @@ const items = images.map((g, i) => {
     cursor: pointer;
   }
 
-  .viewer-tools button:hover {
+  /* Hover only where there is one: on touch it would stay lit after the tap. */
+  @media (hover: hover) {
+    .viewer-tools button:hover {
+      color: var(--color-text);
+      background: var(--color-surface-raised);
+    }
+  }
+
+  .viewer-tools button:active {
     color: var(--color-text);
     background: var(--color-surface-raised);
   }
@@ -674,5 +732,54 @@ const items = images.map((g, i) => {
     height: 24px;
     margin-inline: var(--space-2);
     background: var(--color-border);
+  }
+
+  /*
+   * Phones, as in their photo apps: the count and Close on top, out of the way of the thumb; the
+   * caption and the tools (spread across the width) at the bottom, within its reach.
+   */
+  @media (max-width: 767px) {
+    .viewer-canvas {
+      padding: calc(env(safe-area-inset-top) + 4.25rem) var(--space-3) var(--space-3);
+    }
+
+    /* No backdrop filter here: it would make the bar the containing block of Close and the count. */
+    .viewer-bar {
+      gap: var(--space-2);
+      padding-inline: max(var(--space-3), env(safe-area-inset-left));
+      background: var(--color-bg);
+      backdrop-filter: none;
+    }
+
+    .viewer-caption {
+      padding-inline: var(--space-2);
+    }
+
+    .viewer-count {
+      position: absolute;
+      top: calc(env(safe-area-inset-top) + var(--space-3));
+      left: max(var(--space-6), env(safe-area-inset-left));
+      display: grid;
+      align-items: center;
+      height: 44px;
+      margin: 0;
+    }
+
+    .viewer-tools {
+      width: 100%;
+      justify-content: space-between;
+    }
+
+    .viewer-tools .sep {
+      display: none;
+    }
+
+    .viewer-tools [data-act='close'] {
+      position: absolute;
+      top: calc(env(safe-area-inset-top) + var(--space-3));
+      right: max(var(--space-3), env(safe-area-inset-right));
+      border-radius: 50%;
+      color: var(--color-text);
+    }
   }
 </style>
