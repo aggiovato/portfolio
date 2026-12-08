@@ -13,6 +13,8 @@ import {
   MIN_ZOOM,
   panned,
   rotated,
+  rotatedFit,
+  swipeIntent,
   viewTransform,
   wrapIndex,
   zoomed,
@@ -85,6 +87,26 @@ describe('viewer state', () => {
     expect(viewTransform({ scale: 2, rot: 90, x: 5, y: 6 })).toBe(
       'translate(5px, 6px) scale(2) rotate(90deg)',
     );
+  });
+
+  it('fits a quarter-turned image to the canvas and leaves an upright one alone', () => {
+    const area = { w: 360, h: 640 };
+    expect(rotatedFit(0, { w: 360, h: 225 }, area)).toBe(1);
+    expect(rotatedFit(180, { w: 360, h: 225 }, area)).toBe(1);
+    // A landscape shot on a portrait phone grows until its long side meets the canvas height.
+    expect(rotatedFit(90, { w: 360, h: 225 }, area)).toBeCloseTo(1.6);
+    // A tall shot turned sideways shrinks so it does not overflow the width.
+    expect(rotatedFit(270, { w: 300, h: 640 }, area)).toBeCloseTo(360 / 640);
+    expect(viewTransform({ scale: 2, rot: 90, x: 0, y: 0 }, 1.6)).toContain('scale(3.2)');
+  });
+
+  it('reads sideways drags as previous/next and a long drag down as close', () => {
+    expect(swipeIntent(-80, 10)).toBe('next');
+    expect(swipeIntent(80, -10)).toBe('prev');
+    expect(swipeIntent(10, 120)).toBe('close');
+    expect(swipeIntent(30, 0)).toBeNull();
+    expect(swipeIntent(70, 65)).toBeNull();
+    expect(swipeIntent(0, -150)).toBeNull();
   });
 
   it('wraps previous and next around the ends', () => {
