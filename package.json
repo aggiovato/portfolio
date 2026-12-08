@@ -25,11 +25,11 @@
     "version": "node scripts/changelog.mjs release && git add CHANGELOG.md"
   },
   "dependencies": {
-    "@astrojs/markdoc": "^2.1.5",
-    "@astrojs/sitemap": "^3.7.6",
+    "@astrojs/markdoc": "^2.1.6",
+    "@astrojs/sitemap": "^3.7.7",
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/manrope": "^5.3.0",
-    "astro": "^7.4.13"
+    "astro": "^7.4.14"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
