@@ -1,6 +1,7 @@
 /**
  * The gallery's image viewer: a native <dialog> with zoom (wheel, pinch, buttons, double-click),
- * pan, 90° rotation and previous/next. Keys: ← → + − R 0. It opens growing from the thumbnail
+ * pan, 90° rotation (fitted to the canvas) and previous/next. Keys: ← → + − R 0. On the unzoomed
+ * image a drag sideways shows the previous/next image and a drag down closes. It opens growing from the thumbnail
  * (FLIP) unless motion is reduced, and gives focus back to whatever opened it.
  * Markup and styles: ProjectGallery.astro; view state: src/lib/gallery/viewer.ts.
  */
@@ -9,6 +10,8 @@ import {
   initialView,
   panned,
   rotated,
+  rotatedFit,
+  swipeIntent,
   viewTransform,
   wrapIndex,
   zoomed,
@@ -31,9 +34,18 @@ export function createViewer(root: HTMLElement, links: HTMLAnchorElement[], redu
   let opener: HTMLElement | null = null;
   let view: View = initialView();
 
+  // The canvas content box, which the rotated image is fitted to.
+  const fit = () => {
+    const pad = getComputedStyle(canvas);
+    const area = {
+      w: canvas.clientWidth - parseFloat(pad.paddingLeft) - parseFloat(pad.paddingRight),
+      h: canvas.clientHeight - parseFloat(pad.paddingTop) - parseFloat(pad.paddingBottom),
+    };
+    return rotatedFit(view.rot, { w: img.offsetWidth, h: img.offsetHeight }, area);
+  };
   const apply = (next: View) => {
     view = next;
-    img.style.transform = viewTransform(view);
+    img.style.transform = viewTransform(view, fit());
     canvas.classList.toggle('is-zoomed', view.scale > 1);
   };
   const reset = () => apply(initialView());
@@ -81,9 +93,13 @@ export function createViewer(root: HTMLElement, links: HTMLAnchorElement[], redu
   };
 
   dlg.addEventListener('close', () => opener?.focus());
-  // A click on the dimmed area around the image closes the viewer.
+  // The fit depends on the laid-out image and the canvas: refresh it when either changes.
+  img.addEventListener('load', () => apply(view));
+  window.addEventListener('resize', () => dlg.open && apply(view));
+  // A click on the dimmed area around the image closes the viewer (not the end of a swipe).
+  let swiped = false;
   canvas.addEventListener('click', (e) => {
-    if (e.target === canvas && view.scale <= 1) dlg.close();
+    if (e.target === canvas && view.scale <= 1 && !swiped) dlg.close();
   });
 
   const actions: Record<string, () => void> = {
@@ -127,13 +143,27 @@ export function createViewer(root: HTMLElement, links: HTMLAnchorElement[], redu
   );
   canvas.addEventListener('dblclick', () => (view.scale > 1 ? reset() : zoom(2.5)));
 
-  // Pan with one pointer, pinch-zoom with two.
+  // Pan with one pointer while zoomed in, swipe with one pointer at rest, pinch-zoom with two.
   const pointers = new Map<number, Point>();
   let pinch = 0;
+  let swipeFrom: Point | null = null;
+  const drag = { x: 0, y: 0 };
+  const endSwipe = () => {
+    swipeFrom = null;
+    canvas.classList.remove('is-swiping');
+    img.style.opacity = '';
+  };
   canvas.addEventListener('pointerdown', (e) => {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     canvas.setPointerCapture(e.pointerId);
+    swiped = false;
+    if (pointers.size === 1 && view.scale <= 1) {
+      swipeFrom = { x: e.clientX, y: e.clientY };
+      drag.x = drag.y = 0;
+    }
     if (pointers.size === 2) {
+      endSwipe();
+      apply(view);
       const [p, q] = [...pointers.values()] as [Point, Point];
       pinch = Math.hypot(p.x - q.x, p.y - q.y);
     }
@@ -148,6 +178,15 @@ export function createViewer(root: HTMLElement, links: HTMLAnchorElement[], redu
       const d = Math.hypot(p.x - q.x, p.y - q.y);
       if (pinch) zoom(d / pinch);
       pinch = d;
+    } else if (swipeFrom) {
+      // The image follows the finger; a drag down also fades it, hinting that it will close.
+      drag.x = now.x - swipeFrom.x;
+      drag.y = now.y - swipeFrom.y;
+      if (Math.hypot(drag.x, drag.y) < 6) return;
+      canvas.classList.add('is-swiping');
+      const down = Math.max(0, drag.y);
+      img.style.transform = viewTransform({ ...view, x: drag.x, y: down }, fit());
+      img.style.opacity = String(Math.max(0.4, 1 - down / 400));
     } else if (view.scale > 1) {
       apply(panned(view, now.x - prev.x, now.y - prev.y));
     }
@@ -155,6 +194,12 @@ export function createViewer(root: HTMLElement, links: HTMLAnchorElement[], redu
   const lift = (e: PointerEvent) => {
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = 0;
+    if (!swipeFrom) return;
+    const intent = e.type === 'pointerup' ? swipeIntent(drag.x, drag.y) : null;
+    swiped = Math.hypot(drag.x, drag.y) >= 6;
+    endSwipe();
+    if (intent) actions[intent]!();
+    else apply(view);
   };
   canvas.addEventListener('pointerup', lift);
   canvas.addEventListener('pointercancel', lift);

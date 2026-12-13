@@ -123,3 +123,31 @@ test.describe('case study gallery', () => {
     });
   });
 });
+
+/** Phones: the strip (ProjectGallery.astro) and the viewer's swipe. */
+test('on phones the images form a swipeable strip, and a swipe in the viewer changes image', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Phone project only');
+  await page.goto('/work/yrest/');
+  const shots = page.locator('[data-gallery] [data-shots]');
+  await expect.poll(() => shots.evaluate((el) => el.scrollWidth > el.clientWidth + 1)).toBe(true);
+
+  await shots.getByRole('link', { name: /^Open image 1 of 4/ }).click();
+  const viewer = page.getByRole('dialog', { name: 'Image viewer' });
+  await expect(viewer.locator('[data-counter]')).toHaveText('1 / 4');
+  const box = await viewer.locator('[data-canvas]').boundingBox();
+  if (!box) throw new Error('viewer not rendered');
+  const y = box.y + box.height / 2;
+  await page.mouse.move(box.x + box.width * 0.8, y);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.5, y, { steps: 6 });
+  await page.mouse.move(box.x + box.width * 0.2, y, { steps: 6 });
+  await page.mouse.up();
+  await expect(viewer.locator('[data-counter]')).toHaveText('2 / 4');
+  await expect(viewer).toBeVisible();
+
+  await viewer.getByRole('button', { name: 'Close' }).click();
+  await expect(viewer).toBeHidden();
+});
