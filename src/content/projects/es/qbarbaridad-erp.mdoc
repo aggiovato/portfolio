@@ -1,0 +1,157 @@
+---
+slug: qbarbaridad-erp
+title: ERP Q’Barbaridad
+summary: El sistema de mostrador de una tiendita de barrio en Cuba, offline-first. Ventas, productos, precios y ofertas siguen funcionando con apagones y cortes de conexión, y se sincronizan solos cuando vuelve la red.
+tagline: Un mostrador que sigue vendiendo cuando se va la luz.
+publicationStatus: draft
+projectStatus: active
+projectType: personal
+categories:
+  - React
+  - Offline-first
+  - Cloudflare Workers
+role:
+  - Diseño de producto
+  - Diseño de interfaz
+  - Desarrollo
+periodLabel: Diciembre de 2026 – actualidad
+glance:
+  problem: "En una tiendita cubana la luz y la conexión van y vienen, pero las ventas no pueden parar, y dos dispositivos tienen que cuadrar existencias y caja después."
+  contribution: "Lo diseñé y construí en solitario: reglas de dominio, la sincronización offline, la PWA, la API en Cloudflare, tests y pipeline de entrega."
+  outcome:
+    - "En producción con un catálogo de demo, para el dueño y el dependiente; la tienda real todavía no lo usa."
+    - "Una venta hecha sin conexión se sincroniza sola al volver la red, probado de punta a punta."
+    - "Cobertura de líneas del ERP del 55 % al 89 %; 85,9 % en todo el repositorio."
+    - "Móvil, tablet y escritorio, claro y oscuro, hecho para WCAG 2.2 AA."
+stack:
+  - name: React 19 + Vite PWA
+    layer: interface
+    rationale: Una app instalable para el mostrador, en móvil, tablet y escritorio, en claro y oscuro.
+  - name: Dexie (IndexedDB)
+    layer: data
+    rationale: La verdad local de cada dispositivo, con una outbox de comandos idempotentes pendientes de enviar.
+  - name: Paquete de dominio
+    layer: runtime
+    rationale: Reglas puras que comparten la app y la API, como el dinero en céntimos enteros, los márgenes, los movimientos de existencias y el cierre de caja.
+  - name: Contratos Zod
+    layer: runtime
+    rationale: Un solo juego de esquemas para las peticiones y respuestas de la app y la API.
+  - name: Hono en Workers
+    layer: api
+    rationale: Capas explícitas (controller, service y un repository tras una interfaz) con D1 como una implementación.
+  - name: D1 + Drizzle
+    layer: data
+    rationale: La base de datos compartida, con migraciones que nunca rompen la versión que sigue en marcha.
+  - name: R2
+    layer: data
+    rationale: Las fotos de producto, reducidas en el móvil antes de enviarlas.
+  - name: Vitest + Playwright
+    layer: quality
+    rationale: Tests unitarios de las reglas y la sincronización; flujos de punta a punta contra la API real sobre una base de pruebas.
+cover:
+  src: ../../../assets/projects/qbarbaridad-erp/cover.webp
+  alt: "El ERP Q’Barbaridad en escritorio y móvil: en escritorio, la pantalla Vender con la cuadrícula de más vendidos, pegatinas de oferta y una venta de cuatro artículos por 1.940 CUP; en el móvil, la hoja Cobrar con 1.520 CUP a cobrar, 1.600 CUP recibidos y 80 CUP de cambio."
+  caption: "Pantallas reales con el catálogo de demo: vender en el mostrador y cobrar, con el cambio calculado."
+gallery:
+  - src: ../../../assets/projects/qbarbaridad-erp/products-offline.webp
+    alt: "La lista de productos en una tablet sin conexión: filtros, una tabla con precio, margen y existencias, «Por enviar» en Fósforos, una píldora en la cabecera que dice «Sin conexión · 1 cambio por enviar» y el aviso «Guardaste «Fósforos»»."
+    caption: "Sin conexión, una edición se guarda al momento y queda marcada «Por enviar» hasta llegar al servidor."
+  - src: ../../../assets/projects/qbarbaridad-erp/sell-offline.webp
+    alt: "La pantalla Vender en un móvil sin conexión, justo después de una venta: la píldora de la cabecera dice «Sin conexión · 1 por enviar» y la cuadrícula está lista para la siguiente venta."
+    caption: "Una venta sin conexión: el mostrador sigue y la venta espera para enviarse."
+  - src: ../../../assets/projects/qbarbaridad-erp/sales-today.webp
+    alt: "«Ventas de hoy» en un móvil: dos ventas por 790 CUP, cada una con «Anular», y una tachada con la etiqueta roja «Anulada» y el motivo «Error al cobrar»."
+    caption: "Las ventas de hoy: una venta nunca se borra; se anula, con su motivo."
+  - src: ../../../assets/projects/qbarbaridad-erp/product.webp
+    alt: "El producto café molido en escritorio: ilustración, nombre, categoría, unidad y código de barras; último costo 1.012 CUP, precio 1.350 CUP con un 25 % de margen, la oferta activada con un 11 % de descuento, «Queda en 1.202 CUP» y 3 unidades disponibles; el enlace a la tienda en línea y las acciones Pausar y Retirar del catálogo."
+    caption: "El margen se calcula al escribir, y una oferta enseña en qué se queda el precio."
+  - src: ../../../assets/projects/qbarbaridad-erp/product-image.webp
+    alt: "La hoja «Imagen del producto» en un móvil: un botón para hacer o subir una foto, categorías en píldoras y una galería de ilustraciones con la del café elegida."
+    caption: "Una foto hecha con el móvil, o una de las ilustraciones propias de la tienda."
+  - src: ../../../assets/projects/qbarbaridad-erp/sell-dark.webp
+    alt: "La pantalla Vender en escritorio en modo oscuro: el menú de secciones, la cuadrícula de más vendidos con pegatinas de oferta y el panel de la venta con cuatro artículos y 1.940 CUP."
+    caption: "El mismo mostrador en modo oscuro."
+links:
+  code: https://github.com/aggiovato/q-barbaridad/tree/main/apps/erp
+---
+
+## Problema
+
+Q’Barbaridad es una tiendita de barrio en Cuba que llevan su dueño y un dependiente. Es el sucesor web de [Caja Clara](https://github.com/aggiovato/caja-clara), una app Android mía de la que hereda las reglas de dominio. En el mostrador las condiciones son duras: la luz y la conexión van y vienen, los datos móviles son caros y los precios están en CUP. Una venta no puede esperar a la red, y cuando dos dispositivos venden a la vez, las existencias y la caja tienen que cuadrar después.
+
+{% callout type="note" title="Un catálogo de demo" %}
+El ERP está en producción con un catálogo de demo: la tienda todavía no lo usa. Hay que iniciar sesión y no existe una cuenta de demo pública. Este caso de estudio sigue la versión en producción.
+{% /callout %}
+
+## Mi contribución
+
+Un proyecto personal, diseñado y construido en solitario, con Claude Code como asistente: el producto, la identidad visual a partir del logo de la tienda, las reglas de dominio, la sincronización offline, la app, la API, la base de datos, los tests y el pipeline de entrega. Es una mitad de un sistema; la otra es [la tienda pública](/es/work/qbarbaridad-store/), que el ERP edita.
+
+## Solución
+
+- **Vender.** Una cuadrícula de venta rápida con los más vendidos, un ticket y una hoja de cobro: importe exacto, con cambio, o «cobrar igualmente» cuando las existencias registradas no alcanzan. «Ventas de hoy» lista las ventas del día, y una venta se anula con su motivo, nunca se borra.
+- **Productos.** Una lista con filtros; alta y edición con la dirección en la tienda, el margen calculado al escribir y una confirmación si queda bajo el mínimo. Las ofertas son un interruptor más un porcentaje, redondeadas al peso entero. Las fotos se hacen y se reducen en el propio móvil.
+- **Un ciclo de vida, no un borrado.** Los productos se pausan, se retiran y se reactivan, cada acción con «Deshacer»; nunca se borran, así que cada venta pasada sigue apuntando a ellos.
+- **Dos roles.** El dueño lo hace todo; el dependiente solo lee el catálogo.
+- **Una misma estructura en todas partes.** Barra superior pegada, barra inferior de acciones y diálogos tipo hoja en el móvil, en móvil, tablet y escritorio, en claro y oscuro, hecho para WCAG 2.2 AA. Pedidos y Caja están en la navegación, marcados «En preparación».
+
+## Por dentro
+
+**Primero lo local.** En cada dispositivo, Dexie (IndexedDB) es la verdad. Cada cambio es un comando con su propio id (un UUIDv7 generado en el dispositivo), guardado en local y encolado en una outbox; la sincronización envía la cola y trae lo que cambió. Los datos maestros, como los productos, se combinan campo a campo y gana la última escritura.
+
+**Movimientos, no contadores.** Las existencias y la caja solo cambian mediante movimientos append-only, así que las ventas de dos dispositivos se suman en vez de pisarse. Cada venta guarda una copia de su costo y su precio, y el dinero va siempre en céntimos enteros, nunca en floats.
+
+**Escrituras seguras en D1.** D1 no tiene transacciones interactivas, así que las escrituras pasan por `abortUnlessChanged`, que rechaza una escritura si la fila cambió desde que se leyó. Las fotos esperan en el dispositivo y se suben al volver la conexión; si dos cambios llegan desordenados, gana el más reciente según su UUIDv7.
+
+## Decisiones técnicas
+
+{% decision
+   title="Offline-first con outbox, en lugar de online con caché"
+   problem="El mostrador tiene que seguir vendiendo con apagones y cortes de conexión."
+   decision="Dexie como verdad local en cada dispositivo, con una outbox de comandos que se sincronizan al volver la red."
+   alternatives="Una app online con caché de lectura, que deja de vender cuando se cae la conexión."
+   tradeoff="Sincronización, conflictos y reintentos que diseñar y probar, en vez de una base de datos a la que preguntar."
+   evidence="Un test de punta a punta hace una venta sin conexión y comprueba que se sincroniza al volver la conexión." /%}
+
+{% decision
+   title="Movimientos append-only en lugar de contadores"
+   problem="Dos dispositivos que venden el mismo producto sin conexión se pisarían las existencias."
+   decision="Las existencias y la caja solo cambian con movimientos, y el valor actual es su suma."
+   alternatives="Un contador de existencias por producto, actualizado en el sitio."
+   tradeoff="Los valores se calculan a partir de los movimientos, y el historial solo crece."
+   evidence="Las ventas de dos dispositivos se suman; las reglas viven en el paquete de dominio compartido, con sus tests unitarios." /%}
+
+{% decision
+   title="Comandos idempotentes con ids creados en el dispositivo"
+   problem="Con mala conexión una petición puede llegar dos veces, o llegar sin que vuelva su respuesta."
+   decision="Cada comando lleva un UUIDv7 creado en el dispositivo, y el servidor aplica cada id una sola vez."
+   alternatives="Ids generados por el servidor, con reintentos que pueden duplicar una venta."
+   tradeoff="Cada camino de escritura tiene que comprobar el id que recibe."
+   evidence="Reintentar no cuesta nada: un comando repetido no cambia nada." /%}
+
+{% decision
+   title="Fotos reducidas en el móvil"
+   problem="Los datos móviles son caros, y el redimensionado de imágenes no entra en el plan gratuito de Cloudflare."
+   decision="La app reduce cada foto en el navegador antes de subirla a R2."
+   alternatives="Subir el original y redimensionarlo en el servidor."
+   tradeoff="El redimensionado depende de la capacidad del móvil."
+   evidence="Un test de punta a punta sube una foto real, reducida en el navegador y servida desde R2." /%}
+
+{% decision
+   title="Una API en capas explícitas"
+   problem="El almacenamiento de hoy en Cloudflare no debería decidir la forma de toda la API."
+   decision="Controller, service y un repository tras una interfaz, con D1 como una implementación."
+   alternatives="Handlers que consultan D1 directamente."
+   tradeoff="Más archivos por funcionalidad."
+   evidence="La API se prueba contra D1 y R2 locales (Miniflare)." /%}
+
+## Calidad
+
+334 tests unitarios corren con Vitest en todo el repositorio; la API se prueba contra D1 y R2 locales (Miniflare). 14 tests de Playwright recorren el ERP contra la API real sobre una base de pruebas, entre ellos una venta sin conexión que se sincroniza al volver la red y una foto real reducida en el navegador y servida desde R2. La cobertura de líneas del ERP pasó del 55 % al 89 %, y la del repositorio es del 85,9 % (medida con @vitest/coverage-v8).
+
+El repositorio es un monorepo pnpm en TypeScript estricto, con Conventional Commits comprobados por commitlint. La CI solo corre para las apps que toca un cambio, tras un único check obligatorio, y `main` está protegida. La API se despliega desde `main`: primero las migraciones, escritas para no romper nunca la versión en marcha, luego el Worker y después una comprobación de su `/health`. El ERP se despliega desde `main` como archivos estáticos con una política de seguridad de contenido estricta.
+
+## Qué viene después
+
+- **Pedidos y Caja**, ya en la navegación como «En preparación»; el cierre de caja está entre las reglas del paquete de dominio.
+- **El catálogo real**, cuando la tienda pase a usarlo.

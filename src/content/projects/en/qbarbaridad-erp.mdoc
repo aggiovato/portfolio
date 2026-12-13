@@ -1,0 +1,157 @@
+---
+slug: qbarbaridad-erp
+title: Q’Barbaridad ERP
+summary: The counter system of a small corner store in Cuba, offline first. Sales, products, prices and offers keep working through power and connection cuts, and sync on their own when the network returns.
+tagline: A shop counter that keeps selling when the power goes.
+publicationStatus: draft
+projectStatus: active
+projectType: personal
+categories:
+  - React
+  - Offline-first
+  - Cloudflare Workers
+role:
+  - Product design
+  - Interface design
+  - Development
+periodLabel: December 2026 – present
+glance:
+  problem: "In a Cuban corner store the power and the connection come and go, but sales cannot stop, and two devices must agree on stock and cash afterwards."
+  contribution: "Designed and built it alone: domain rules, the offline sync, the PWA, the API on Cloudflare, tests and the delivery pipeline."
+  outcome:
+    - "In production with a demo catalogue, for the owner and the assistant; the real shop has not switched to it yet."
+    - "A sale made without connection syncs on its own when the network returns, tested end to end."
+    - "Line coverage of the ERP raised from 55 % to 89 %; 85.9 % across the repository."
+    - "Phone, tablet and desktop, light and dark, built to WCAG 2.2 AA."
+stack:
+  - name: React 19 + Vite PWA
+    layer: interface
+    rationale: An installable app for the counter, on phone, tablet and desktop, in light and dark.
+  - name: Dexie (IndexedDB)
+    layer: data
+    rationale: The local truth on each device, with an outbox of idempotent commands waiting to be sent.
+  - name: Domain package
+    layer: runtime
+    rationale: Pure rules shared by the app and the API, such as money in whole cents, margins, stock movements and the cash close.
+  - name: Zod contracts
+    layer: runtime
+    rationale: One set of schemas for the requests and answers of the app and the API.
+  - name: Hono on Workers
+    layer: api
+    rationale: Explicit layers (controller, service, and a repository behind an interface) with D1 as one implementation.
+  - name: D1 + Drizzle
+    layer: data
+    rationale: The shared database, with migrations that never break the version still running.
+  - name: R2
+    layer: data
+    rationale: Product photos, reduced on the phone before they are sent.
+  - name: Vitest + Playwright
+    layer: quality
+    rationale: Unit tests of the rules and the sync; end-to-end flows against the real API over a test database.
+cover:
+  src: ../../../assets/projects/qbarbaridad-erp/cover.webp
+  alt: "The Q’Barbaridad ERP on desktop and phone: on the desktop, the Vender screen with the best sellers grid, offer stickers and a sale of four items totalling 1,940 CUP; on the phone, the Cobrar sheet with 1,520 CUP to collect, 1,600 CUP received and 80 CUP change."
+  caption: "Real screens with the demo catalogue: selling at the counter and taking payment, with the change worked out."
+gallery:
+  - src: ../../../assets/projects/qbarbaridad-erp/products-offline.webp
+    alt: "The product list on a tablet without connection: filters, a table with price, margin and stock, “Por enviar” on Fósforos, a header pill saying “Sin conexión · 1 cambio por enviar” and the notice “Guardaste «Fósforos»”."
+    caption: "Offline, an edit is saved at once and marked “Por enviar” until it reaches the server."
+  - src: ../../../assets/projects/qbarbaridad-erp/sell-offline.webp
+    alt: "The Vender screen on a phone without connection, right after a sale: the header pill says “Sin conexión · 1 por enviar” and the grid is ready for the next sale."
+    caption: "A sale without connection: the counter keeps going, the sale waits to be sent."
+  - src: ../../../assets/projects/qbarbaridad-erp/sales-today.webp
+    alt: "“Ventas de hoy” on a phone: two sales totalling 790 CUP, each with “Anular”, and one struck through with the red label “Anulada” and the reason “Error al cobrar”."
+    caption: "Today’s sales: a sale is never deleted; it is voided, with its reason."
+  - src: ../../../assets/projects/qbarbaridad-erp/product.webp
+    alt: "The ground coffee product on desktop: illustration, name, category, unit and barcode; last cost 1,012 CUP, price 1,350 CUP with a 25 % margin, the offer switch on with an 11 % discount, “Queda en 1.202 CUP” and 3 units left; the online store link and the Pausar and Retirar del catálogo actions."
+    caption: "The margin is worked out as you type, and an offer shows what the price becomes."
+  - src: ../../../assets/projects/qbarbaridad-erp/product-image.webp
+    alt: "The “Imagen del producto” sheet on a phone: a button to take or upload a photo, category chips and a gallery of illustrations with the coffee one selected."
+    caption: "A photo taken on the phone, or one of the shop’s own illustrations."
+  - src: ../../../assets/projects/qbarbaridad-erp/sell-dark.webp
+    alt: "The Vender screen on desktop in dark mode: the section menu, the best sellers grid with offer stickers and the sale panel with four items and 1,940 CUP."
+    caption: "The same counter in dark mode."
+links:
+  code: https://github.com/aggiovato/q-barbaridad/tree/main/apps/erp
+---
+
+## Problem
+
+Q’Barbaridad is a small corner store in Cuba, run by its owner and one assistant. It is the web successor of [Caja Clara](https://github.com/aggiovato/caja-clara), an Android app of mine whose domain rules it inherits. At the counter the conditions are hard: the power and the connection come and go, mobile data is expensive and prices are in CUP. A sale cannot wait for the network, and when two devices sell at the same time, stock and cash have to add up afterwards.
+
+{% callout type="note" title="A demo catalogue" %}
+The ERP is in production with a demo catalogue: the shop has not switched to it yet. It needs signing in, and there is no public demo account. This case study follows the version in production.
+{% /callout %}
+
+## My contribution
+
+A personal project, designed and built alone, with Claude Code as an assistant: the product, the visual identity drawn from the shop’s logo, the domain rules, the offline sync, the app, the API, the database, the tests and the delivery pipeline. It is one half of a system; the other half is [the public store](/work/qbarbaridad-store/), which the ERP edits.
+
+## Solution
+
+- **Sell.** A quick-sale grid with the best sellers, a ticket and a payment sheet: exact amount, with change, or “cobrar igualmente” when the stock on record runs short. “Ventas de hoy” lists the day’s sales, and a sale is voided with its reason, never deleted.
+- **Products.** A list with filters; creating and editing with the address in the store, the margin worked out as you type and a confirmation when it falls under the minimum. Offers are a switch plus a percentage, rounded to the whole peso. Photos are taken and reduced on the phone itself.
+- **A life cycle, not a delete.** Products are paused, withdrawn and reactivated, each with “Deshacer”; they are never deleted, so every past sale still points to them.
+- **Two roles.** The owner does everything; the assistant only reads the catalogue.
+- **One structure everywhere.** A sticky top bar, a bottom bar of actions and sheet dialogs on the phone, on phone, tablet and desktop, in light and dark, built to WCAG 2.2 AA. Orders and Cash are in the navigation, marked “En preparación”.
+
+## Under the hood
+
+**Local first.** On each device Dexie (IndexedDB) is the truth. Every change is a command with its own id (a UUIDv7 generated on the device), saved locally and queued in an outbox; sync pushes the queue and pulls what changed. Master data such as products is merged field by field, last write wins.
+
+**Movements, not counters.** Stock and cash change only through append-only movements, so sales made on two devices add up instead of overwriting each other. Every sale stores a copy of its cost and price, and money is always whole cents, never floats.
+
+**Safe writes on D1.** D1 has no interactive transactions, so writes go through `abortUnlessChanged`, which refuses a write when the row changed since it was read. Photos wait on the device and are uploaded when the connection returns; if two changes arrive out of order, the newer one by its UUIDv7 wins.
+
+## Technical decisions
+
+{% decision
+   title="Offline first with an outbox, rather than online with a cache"
+   problem="The counter has to keep selling through power and connection cuts."
+   decision="Dexie as the local truth on each device, with an outbox of commands that sync when the network returns."
+   alternatives="An online app with a read cache, which stops selling when the connection drops."
+   tradeoff="Sync, conflicts and retries to design and test, instead of one database to ask."
+   evidence="An end-to-end test makes a sale offline and checks that it syncs when the connection returns." /%}
+
+{% decision
+   title="Append-only movements instead of counters"
+   problem="Two devices selling the same product offline would overwrite each other’s stock."
+   decision="Stock and cash change only through movements, and the current value is their sum."
+   alternatives="A stock counter per product, updated in place."
+   tradeoff="Values are computed from movements, and the history only grows."
+   evidence="Sales from two devices add up; the rules live in the shared domain package with its unit tests." /%}
+
+{% decision
+   title="Idempotent commands with ids made on the device"
+   problem="With bad connections a request can arrive twice, or arrive without its answer arriving back."
+   decision="Every command carries a UUIDv7 made on the device, and the server applies each id only once."
+   alternatives="Server-generated ids, with retries that may duplicate a sale."
+   tradeoff="Every write path has to check the id it receives."
+   evidence="Retrying costs nothing: a repeated command changes nothing." /%}
+
+{% decision
+   title="Photos reduced on the phone"
+   problem="Mobile data is expensive, and image resizing is not part of Cloudflare’s free plan."
+   decision="The app reduces each photo in the browser before uploading it to R2."
+   alternatives="Uploading the original and resizing it on the server."
+   tradeoff="Resizing depends on the phone’s capacity."
+   evidence="An end-to-end test uploads a real photo, reduced in the browser and served from R2." /%}
+
+{% decision
+   title="An API in explicit layers"
+   problem="Storage on Cloudflare today should not decide the shape of the whole API."
+   decision="Controller, service and a repository behind an interface, with D1 as one implementation."
+   alternatives="Handlers that query D1 directly."
+   tradeoff="More files for each feature."
+   evidence="The API is tested against local D1 and R2 (Miniflare)." /%}
+
+## Quality
+
+334 unit tests run with Vitest across the repository; the API is tested against local D1 and R2 (Miniflare). 14 Playwright tests drive the ERP against the real API over a test database, including a sale made offline that syncs when the connection returns and a real photo reduced in the browser and served from R2. The ERP’s line coverage went from 55 % to 89 %, and the repository’s is 85.9 % (measured with @vitest/coverage-v8).
+
+The repository is a pnpm monorepo in strict TypeScript, with Conventional Commits checked by commitlint. CI runs only for the apps a change touches, behind one required check, and `main` is protected. The API deploys from `main`: migrations first, written so they never break the running version, then the Worker, then a check of its `/health`. The ERP deploys from `main` as static assets with a strict content security policy.
+
+## What’s next
+
+- **Orders and Cash**, already in the navigation as “En preparación”; the cash close is among the rules of the domain package.
+- **The real catalogue**, when the shop switches to it.
