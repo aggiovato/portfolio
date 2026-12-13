@@ -1,16 +1,20 @@
 ---
 import JupiterScene from './JupiterScene.astro';
 import StarField from './StarField.astro';
+import HeroMeteors from './HeroMeteors.astro';
 import LogoMark from './LogoMark.astro';
 import { site } from '../data/site';
 import { localizePath, resolveLocale, useTranslations } from '../i18n';
+import type { StackFact } from '../lib/content/skill-utils';
 
 interface Props {
   /** The most recent case study: concrete proof right under the tagline, updated as projects are added. */
   latest?: { title: string; href: string };
+  /** Technologies that cross the sky behind Jupiter (desktop); empty, none fly. */
+  stack?: StackFact[];
 }
 
-const { latest } = Astro.props;
+const { latest, stack = [] } = Astro.props;
 const locale = resolveLocale(Astro.currentLocale);
 const t = useTranslations(locale);
 // The `mission` object, flight notes and log are decorative code: they stay in English in every locale.
@@ -18,6 +22,8 @@ const t = useTranslations(locale);
 
 <section class="hero" aria-labelledby="hero-title" data-launchpad data-fab-driver>
   <StarField />
+  <!-- Before the scene on purpose: meteorites pass behind Jupiter. -->
+  <HeroMeteors stack={stack} />
   <JupiterScene />
 
   <!-- Flight layer (desktop, decorative): the script draws trails, rocket and waypoint here. -->
@@ -121,12 +127,17 @@ const t = useTranslations(locale);
 </div>
 
 <script>
-  // Rocket flight in the hero and its hand-over to the «Back to top» FAB (src/scripts/hero/).
+  // Rocket flight in the hero, its hand-over to the «Back to top» FAB and the meteorites that
+  // cross behind Jupiter (src/scripts/hero/).
   import { initHeroFlight } from '../scripts/hero/flight';
   import { initRocketFab } from '../scripts/hero/rocket-fab';
+  import { initHeroMeteors } from '../scripts/hero/meteors';
 
   const flight = initHeroFlight();
-  if (flight) initRocketFab(flight);
+  if (flight) {
+    initRocketFab(flight);
+    initHeroMeteors(flight);
+  }
 </script>
 
 <style>
@@ -498,6 +509,11 @@ const t = useTranslations(locale);
 
     .hero :is(.content, .log) {
       cursor: auto;
+    }
+
+    /* Over a meteorite (HeroMeteors): it opens a card instead of launching. */
+    .hero[data-meteor-hot] {
+      cursor: pointer;
     }
   }
 

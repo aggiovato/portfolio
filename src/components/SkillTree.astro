@@ -24,7 +24,7 @@ const { tree } = Astro.props;
         </h3>
         <ul class="nodes">
           {group.nodes.map((node) => (
-            <li>
+            <li id={`skill-${node.id}`}>
               <details class="node">
                 <summary>
                   <span class="node-name">{node.name}</span>

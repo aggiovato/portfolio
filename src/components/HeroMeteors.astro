@@ -1,0 +1,333 @@
+---
+/**
+ * Technology meteorites behind Jupiter (home hero, desktop with a fine pointer, motion allowed).
+ * Every so often a «Basalto» rock with an engraved logo falls through the sky between the text and
+ * the planet and disappears behind its limb; a click stops it and opens a card with what the
+ * technology is for and when it is used, linking to its node on About.
+ *
+ * - Rendered before JupiterScene in Hero.astro: the layer paints under the planet, so the disc
+ *   hides what passes behind it. Hits are tested by position (the text column sits above).
+ * - The rocks and the card are an extra for pointer users: the layer is aria-hidden and the same
+ *   facts are About's skill tree («What I work with»), which works with a keyboard and without JS.
+ * - Controller: src/scripts/hero/meteors.ts; geometry and physics: src/lib/meteors/meteors.ts.
+ */
+import type { StackFact } from '../lib/content/skill-utils';
+import { localizePath, resolveLocale, useTranslations } from '../i18n';
+
+interface Props {
+  stack: StackFact[];
+}
+
+const { stack } = Astro.props;
+const locale = resolveLocale(Astro.currentLocale);
+const t = useTranslations(locale);
+const about = localizePath('/about/', locale);
+const facts = Object.fromEntries(
+  stack.map((f) => [f.id, { what: f.what, when: f.when, href: `${about}#skill-${f.node}` }]),
+);
+---
+
+{stack.length > 0 && (
+  <>
+    <div class="meteors" data-meteors aria-hidden="true">
+      {/* Shared paint: the light is the scene's (upper left), plus Jupiter's peach on the side facing it. */}
+      <svg class="meteor-defs" width="0" height="0">
+        <defs>
+          <filter id="meteor-grain" x="0" y="0" width="1" height="1">
+            <feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="3" seed="4" />
+            <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.5" />
+          </filter>
+          <radialGradient id="meteor-body" cx="0.34" cy="0.3" r="0.78">
+            <stop offset="0" stop-color="#5a5669" />
+            <stop offset="0.42" stop-color="#363341" />
+            <stop offset="0.82" stop-color="#1e1c26" />
+            <stop offset="1" stop-color="#16151c" />
+          </radialGradient>
+          <radialGradient id="meteor-peach" cx="1.02" cy="0.7" r="0.62">
+            <stop offset="0" stop-color="#e8ae91" stop-opacity="0.5" />
+            <stop offset="1" stop-color="#e8ae91" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="meteor-night" cx="0.32" cy="0.28" r="0.95">
+            <stop offset="0.38" stop-color="#07070b" stop-opacity="0" />
+            <stop offset="1" stop-color="#07070b" stop-opacity="0.78" />
+          </radialGradient>
+          <linearGradient id="meteor-crater" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#08080c" stop-opacity="0.7" />
+            <stop offset="0.7" stop-color="#08080c" stop-opacity="0.25" />
+            <stop offset="1" stop-color="#e9e2f5" stop-opacity="0.2" />
+          </linearGradient>
+          <linearGradient id="meteor-edge" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f5f1fa" stop-opacity="0.32" />
+            <stop offset="0.45" stop-color="#f5f1fa" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+      </svg>
+      <svg class="meteor-trails" />
+    </div>
+
+    <svg class="meteor-link" aria-hidden="true">
+      <path />
+    </svg>
+
+    <div
+      class="meteor-card"
+      role="dialog"
+      aria-labelledby="meteor-card-title"
+      tabindex="-1"
+      hidden
+      data-meteor-card
+      data-facts={JSON.stringify(facts)}
+    >
+      <div class="card-top">
+        <p class="card-path" aria-hidden="true">
+          ~/stack/
+          <b data-slot="slug" />
+        </p>
+        <button class="card-close" type="button" aria-label={t('hero.meteor.close')} data-meteor-close>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6 6 18" />
+          </svg>
+        </button>
+      </div>
+      <div class="card-title">
+        <svg class="card-logo" width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+          <path data-slot="logo" />
+        </svg>
+        <h2 id="meteor-card-title" data-slot="name" />
+      </div>
+      <dl>
+        <dt>{t('hero.meteor.what')}</dt>
+        <dd data-slot="what" />
+        <dt>{t('hero.meteor.when')}</dt>
+        <dd data-slot="when" />
+      </dl>
+      <a class="card-more link-underline" href={about} data-slot="more">
+        {t('hero.meteor.more', { page: t('nav.about') })}
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </a>
+    </div>
+  </>
+)}
+
+<style>
+  .meteors {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .meteor-defs {
+    position: absolute;
+  }
+
+  .meteor-trails,
+  .meteor-link {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* The connector from the stopped rock to its card crosses the planet: above the scene. */
+  .meteor-link {
+    z-index: 3;
+    pointer-events: none;
+  }
+
+  .meteor-link:not(.is-on) {
+    display: none;
+  }
+
+  /* The rocket's dotted trail (DESIGN.md: 1.75px dots every 10px, Starlight at 42 %). */
+  .meteor-link path {
+    fill: none;
+    stroke: var(--color-text);
+    stroke-opacity: 0.42;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-dasharray: 0 10;
+  }
+
+  /* JS-created rocks (src/scripts/hero/meteors.ts). A floating scene object: violet glow + shadow. */
+  .meteors :global(.meteor) {
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    will-change: transform;
+  }
+
+  .meteors :global(.meteor .rock) {
+    filter: drop-shadow(0 0 5px rgb(121 80 232 / 0.4)) drop-shadow(0 6px 8px rgb(0 0 0 / 0.6));
+  }
+
+  /* The engraving: dim at rest, lit when it can be acted on (hover) or is open. */
+  .meteors :global(.meteor .face) {
+    opacity: 0.44;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .meteors :global(.meteor .ring) {
+    fill: none;
+    stroke: var(--color-accent);
+    opacity: 0;
+    transition: opacity var(--duration-fast) var(--ease-out);
+  }
+
+  .meteors :global(.meteor.is-hot .face) {
+    opacity: 0.95;
+  }
+
+  .meteors :global(.meteor.is-hot .ring) {
+    opacity: 1;
+  }
+
+  .meteors :global(.trail-dot) {
+    fill: var(--color-text);
+  }
+
+  /* ---------- Card: a glass panel over the planet, never over the text ---------- */
+  .meteor-card {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    width: min(19rem, calc(100% - 2 * var(--space-4)));
+    padding: var(--space-4) var(--space-6) var(--space-2);
+    background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+    backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid var(--color-control-border);
+    border-radius: var(--radius-card);
+    box-shadow:
+      0 0 24px -4px rgb(121 80 232 / 0.45),
+      0 18px 36px -14px rgb(0 0 0 / 0.85);
+    cursor: auto;
+  }
+
+  .meteor-card[hidden] {
+    display: none;
+  }
+
+  .meteor-card:focus {
+    outline: none;
+  }
+
+  .meteor-card:focus-visible {
+    outline: 2px solid var(--color-focus);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .meteor-card {
+      animation: card-in 220ms var(--ease-out);
+    }
+  }
+
+  @keyframes card-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.98);
+    }
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-path {
+    font-family: var(--font-mono);
+    font-size: var(--text-meta);
+    color: var(--color-text-subtle);
+  }
+
+  .card-path b {
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .card-close {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .card-close:hover {
+    color: var(--color-text);
+    background: var(--color-surface-raised);
+  }
+
+  .card-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-top: var(--space-1);
+  }
+
+  .card-logo {
+    flex-shrink: 0;
+  }
+
+  .card-title h2 {
+    font-size: 1.375rem;
+  }
+
+  dl {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-3);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+
+  dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.9;
+    color: var(--color-text-subtle);
+  }
+
+  dd {
+    color: var(--color-text-muted);
+  }
+
+  .card-more {
+    gap: var(--space-2);
+    margin-top: var(--space-1);
+  }
+</style>

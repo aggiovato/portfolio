@@ -7,6 +7,9 @@ groups:
       - id: angular
         name: Angular
         summary: Il mio framework principale per applicazioni di business.
+        stack:
+          - id: angular
+            when: 'Applicazioni business con molte schermate e ruoli: feature in lazy loading, signals per lo stato e RxJS per tutto ciò che accade nel tempo.'
         branches:
           - name: Routing
             when: Rotte caricate in modo differito per funzionalità e guard per l'accesso, così ogni area dell'app si carica e cresce per conto suo.
@@ -19,6 +22,9 @@ groups:
       - id: react
         name: React
         summary: Interfacce di prodotto e strumenti interattivi.
+        stack:
+          - id: react
+            when: 'Interfacce di prodotto e tool interattivi, con i dati del server in TanStack Query invece che in uno store globale.'
         branches:
           - name: Hooks
             when: Un hook personalizzato appena la stessa logica compare in due componenti, come il caricamento dei dati, i form o le sottoscrizioni.
@@ -31,6 +37,9 @@ groups:
       - id: typescript
         name: TypeScript
         summary: Il contratto tra tutti i livelli.
+        stack:
+          - id: typescript
+            when: "Sempre, in strict mode: gli stessi tipi per l'API su entrambi i lati, così gli stati non validi non si possono scrivere."
         branches:
           - name: Tipizzazione rigorosa
             when: Modalità strict sempre; i tipi modellano il dominio perché gli stati non validi non si possano scrivere.
@@ -39,6 +48,11 @@ groups:
       - id: styling
         name: HTML, CSS, Sass e Tailwind
         summary: Interfacce accessibili e coerenti.
+        stack:
+          - id: sass
+            when: 'Un prodotto con il suo design system: token dal primo giorno e componenti costruiti sopra.'
+          - id: tailwindcss
+            when: 'Quando conta la velocità e il team ne condivide già le convenzioni.'
         branches:
           - name: HTML semantico
             when: Elementi nativi prima di ARIA; i link navigano, i pulsanti agiscono e la pagina funziona prima di qualsiasi JavaScript.
@@ -52,6 +66,11 @@ groups:
       - id: spring
         name: Java e Spring Boot
         summary: Backend con regole di business complesse.
+        stack:
+          - id: openjdk
+            when: 'Backend con un dominio ricco: oggetti con una sola responsabilità e regole testabili senza il framework.'
+          - id: springboot
+            when: 'API REST con validazione ed errori coerenti, transazioni JPA e sicurezza stateless con JWT.'
         branches:
           - name: Architettura a livelli
             when: Controller, servizi e repository attorno al dominio, per testare le regole senza il framework.
@@ -64,6 +83,9 @@ groups:
       - id: node
         name: Node.js
         summary: API leggere, strumenti e CLI.
+        stack:
+          - id: nodedotjs
+            when: 'API piccole, un backend per un solo frontend e tool per sviluppatori come la CLI di yRest.'
         branches:
           - name: Express
             when: API piccole, o un backend per un frontend che adatta i dati a ciò che servono le sue schermate.
@@ -77,6 +99,11 @@ groups:
       - id: sql
         name: PostgreSQL e MySQL
         summary: La scelta predefinita per i dati di business.
+        stack:
+          - id: postgresql
+            when: 'Dati business con una struttura chiara, vincoli nel database stesso e indici che seguono le query reali.'
+          - id: mysql
+            when: 'Dati relazionali che devono restare consistenti; gli indici arrivano quando una query si dimostra lenta, non prima.'
         branches:
           - name: Modellazione relazionale
             when: Entità, relazioni e vincoli nel database stesso quando i dati hanno una struttura chiara e devono restare coerenti.
@@ -85,6 +112,11 @@ groups:
       - id: nosql
         name: MongoDB e Redis
         summary: Quando la forma o la velocità dei dati lo chiedono.
+        stack:
+          - id: mongodb
+            when: 'Documenti la cui forma varia, o che si leggono e scrivono sempre interi.'
+          - id: redis
+            when: 'Cache e dati di breve durata, come sessioni o rate limit, davanti a una fonte più lenta.'
         branches:
           - name: MongoDB
             when: Documenti la cui forma varia, o che si leggono e si scrivono sempre interi.
@@ -111,6 +143,9 @@ groups:
       - id: git
         name: Git e versionamento
         summary: Una cronologia che racconta il prodotto.
+        stack:
+          - id: git
+            when: 'Un branch per modifica, conventional commit e un tag di versione per ogni release.'
         branches:
           - name: Branch e pull request
             when: Un branch per ogni modifica e una pull request con i controlli prima di arrivare su main, così main si può sempre rilasciare.
@@ -131,6 +166,9 @@ groups:
       - id: ci
         name: CI/CD e Docker
         summary: Automatizzare ciò che si ripete.
+        stack:
+          - id: docker
+            when: 'Lo stesso ambiente in sviluppo e in produzione, e database che partono con un solo comando.'
         branches:
           - name: Pipeline di CI
             when: Lint, tipi, test e build a ogni pull request; rilasci solo da un tag di versione o dal branch main.
