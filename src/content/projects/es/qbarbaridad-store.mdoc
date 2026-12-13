@@ -1,0 +1,142 @@
+---
+slug: qbarbaridad-store
+title: Tienda Q’Barbaridad
+summary: La tienda pública de una tiendita de barrio en Cuba. Los vecinos ven el catálogo, arman una cesta y la reservan con un número de pedido que recogen y pagan en la tienda, en CUP. Se edita desde el ERP de la tienda.
+tagline: Reserva desde el móvil, recoge y paga en la tienda.
+publicationStatus: draft
+projectStatus: active
+projectType: personal
+categories:
+  - React Router
+  - PWA
+  - Cloudflare Workers
+role:
+  - Diseño de producto
+  - Diseño de interfaz
+  - Desarrollo
+periodLabel: Diciembre de 2026 – actualidad
+glance:
+  problem: "Una tienda de dos personas en Cuba, con apagones, datos móviles caros y sin pagos online, necesitaba que los vecinos vieran qué hay y pudieran apartarlo."
+  contribution: "La diseñé y construí en solitario, con el ERP detrás: producto, identidad visual, tienda renderizada en servidor, API, tests y pipeline de entrega."
+  outcome:
+    - "En producción en Cloudflare Workers con un catálogo de demo; la tienda real todavía no la usa."
+    - "Reservas con número de pedido para recoger y pagar en CUP; sin cuentas ni pago online."
+    - "Instalable, y las páginas ya vistas se abren sin conexión con la fecha de sus precios."
+    - "86 tests de Playwright en escritorio y Pixel 7, con axe y un límite de tamaño por ruta."
+stack:
+  - name: React Router 8
+    layer: interface
+    rationale: Modo framework con renderizado en servidor sobre Workers, para que cada producto y categoría sea una página real e indexable.
+  - name: Tailwind CSS v4
+    layer: interface
+    rationale: Alimentado por los tokens CSS del sistema de diseño compartido, los mismos que usa el ERP.
+  - name: Contratos Zod
+    layer: runtime
+    rationale: Los esquemas compartidos con la API, guardados en módulos solo de servidor para que nunca lleguen al navegador.
+  - name: API Hono en Workers
+    layer: api
+    rationale: Se llega a ella por un service binding, de Worker a Worker, con una caché de un minuto.
+  - name: D1 + R2
+    layer: data
+    rationale: El catálogo vive en D1 (con Drizzle); las fotos reales de producto, en R2, a 256 y 512 px.
+  - name: Service worker
+    layer: infrastructure
+    rationale: Las páginas se piden primero a la red; las ya vistas se abren sin conexión con un aviso de cuándo se cargaron sus precios.
+  - name: Cloudflare Workers
+    layer: infrastructure
+    rationale: Renderizado en el edge, más un preview por pull request en workers.dev.
+  - name: Playwright + axe
+    layer: quality
+    rationale: Flujos de punta a punta en escritorio y Pixel 7, comprobaciones de accesibilidad y un presupuesto de JS y CSS por ruta.
+cover:
+  src: ../../../assets/projects/qbarbaridad-store/cover.webp
+  alt: "La tienda Q’Barbaridad en escritorio y móvil: en escritorio, la portada con las categorías, el banner «De todo, cerca de ti», lo más pedido y la cesta vacía; en el móvil, la categoría Alimentos sin conexión, bajo el aviso «Sin conexión» con la fecha de sus precios, y una barra con 2 artículos, 1.610 CUP y «Ver mi cesta»."
+  caption: "Pantallas reales de la demo: el toldo festoneado sale del logo de la tienda; el teal actúa y el naranja vende."
+gallery:
+  - src: ../../../assets/projects/qbarbaridad-store/category-desktop.webp
+    alt: "La categoría Alimentos en escritorio, en tres columnas: la lista de categorías con sus totales, cinco productos con los filtros Ofertas y Disponibles y el menú de orden, y la cesta vacía a la derecha."
+    caption: "En escritorio, tres columnas: categorías, productos y la cesta, siempre a la vista."
+  - src: ../../../assets/projects/qbarbaridad-store/home-phone.webp
+    alt: "La portada en un móvil: buscador, botón de la cesta, categorías en píldoras, el banner «De todo, cerca de ti» con sus botones y el comienzo de «Lo más pedido»."
+    caption: "En el móvil, el buscador y la cesta quedan arriba y las categorías pasan a píldoras."
+  - src: ../../../assets/projects/qbarbaridad-store/reserve-phone.webp
+    alt: "El formulario «Reservar pedido» en un móvil: nombre, teléfono móvil y una nota opcional, el botón «Confirmar reserva» y debajo la cesta con café molido y arroz."
+    caption: "Reservar solo pide quién recoge: sin cuenta, y se paga en la tienda."
+  - src: ../../../assets/projects/qbarbaridad-store/offline-phone.webp
+    alt: "La categoría Alimentos en un móvil sin conexión: un aviso amarillo dice que la página muestra lo último que se cargó, con precios del 14 de diciembre a las 00:36, que pueden haber cambiado."
+    caption: "Sin conexión, una página ya vista se sigue abriendo y dice de cuándo son sus precios."
+  - src: ../../../assets/projects/qbarbaridad-store/home-desktop.webp
+    alt: "La portada en escritorio: cabecera con búsqueda por categoría, el toldo, la columna de categorías, el banner con una cesta ilustrada, lo más pedido con sus precios y la cesta vacía."
+    caption: "La portada: cada dibujo de producto es una ilustración propia de la tienda, compartida con el ERP."
+links:
+  demo: https://qb-store.aggiovato.dev
+  code: https://github.com/aggiovato/q-barbaridad/tree/main/apps/store
+---
+
+## Problema
+
+Q’Barbaridad es una tiendita de barrio en Cuba que llevan su dueño y un dependiente. Los vecinos preguntan lo mismo cada día: si hay arroz, cuánto cuesta el café, si les pueden guardar algo. Las respuestas habituales, una tienda online con pagos o un catálogo en redes, no encajan: la luz y la conexión van y vienen, los datos móviles son caros, los precios están en CUP y nadie paga online.
+
+La tienda responde a esas preguntas en los términos de la propia tienda: ver qué hay y cuánto cuesta, armar una cesta y reservarla con un número de pedido que se recoge y se paga en la tienda.
+
+{% callout type="note" title="Un catálogo de demo" %}
+La tienda está en producción con un catálogo de demo: el negocio todavía no la usa, y la web queda fuera de los buscadores hasta entonces. Este caso de estudio sigue la versión en producción.
+{% /callout %}
+
+## Mi contribución
+
+Un proyecto personal, diseñado y construido en solitario, con Claude Code como asistente: el producto, la identidad visual a partir del logo de la tienda, la tienda renderizada en servidor, la API que lee, los tests y el pipeline de entrega. Es una mitad de un sistema; la otra es [el ERP de la tienda](/es/work/qbarbaridad-erp/), que el dueño usa en el mostrador y que también edita la tienda.
+
+## Solución
+
+- **Un catálogo para recorrer.** Portada con banner, estantes y categorías; catálogo con búsqueda, filtros (ofertas, disponibles) y orden (recomendados, más vendidos, precio); una página por producto. Un producto que ya no se vende conserva su página, marcada «Ya no está disponible», para que los enlaces viejos sigan respondiendo.
+- **Reservar, recoger, pagar.** La cesta se convierte en reserva con solo un nombre y un teléfono. El vecino recibe un número de pedido en pantalla y puede consultar el pedido después; se paga en la tienda, en CUP.
+- **Se edita desde el ERP.** Lo que el dueño cambia en el ERP aparece en la tienda: precios, ofertas, existencias, fotos. El título y la descripción de cada página salen de los campos del producto, y la dirección de un producto no cambia una vez creado.
+- **Ligera en datos.** Los productos se muestran con ilustraciones packshot propias de la tienda; las fotos reales se sirven desde R2 a 256 y 512 px. La tienda se puede instalar; una primera visita solo descarga unos 50 kB extra para ello.
+- **Usable con apagones.** Las páginas se piden primero a la red; las ya vistas se abren sin conexión bajo un aviso con la fecha de sus precios. Reservar exige conexión, porque las existencias hay que comprobarlas en ese momento.
+- **Un aspecto propio.** La dirección «La Libreta»: un toldo festoneado sacado del logo y dos tintas con oficio fijo, el teal para actuar y el naranja para vender.
+
+## Decisiones técnicas
+
+{% decision
+   title="Renderizado en servidor sobre Workers en lugar de una SPA"
+   problem="El catálogo tiene que poder encontrarse y compartirse: la página de un producto debe existir como página, con su título y su descripción."
+   decision="React Router 8 en modo framework, renderizando cada ruta en Cloudflare Workers."
+   alternatives="Una SPA servida como archivos estáticos, que lee la API desde el navegador."
+   tradeoff="Un runtime de servidor que desplegar y probar, en vez de un hosting estático."
+   evidence="Títulos y descripciones salen de los campos de cada producto; las rutas se prueban de punta a punta en escritorio y Pixel 7." /%}
+
+{% decision
+   title="Un service binding en lugar de un fetch público"
+   problem="La tienda lee la API en cada página, y la API no debería ser una puerta pública a los datos del negocio."
+   decision="El Worker de la tienda llama al Worker de la API por un service binding, con una caché de un minuto."
+   alternatives="Pedir la API por su URL pública."
+   tradeoff="Los dos Workers tienen que vivir en la misma cuenta de Cloudflare, y un cambio de precio puede tardar hasta un minuto en verse."
+   evidence="Sin salto de red entre los dos Workers y sin una URL pública de la API que exponer." /%}
+
+{% decision
+   title="Los esquemas se quedan en el servidor"
+   problem="Los contratos Zod compartidos con la API pesan, y la tienda tiene un presupuesto de JS para la primera carga."
+   decision="La validación vive en módulos .server.ts, que nunca llegan al bundle del navegador."
+   alternatives="Validar en el navegador con los mismos esquemas."
+   tradeoff="Los formularios dependen de la validación del servidor y de su respuesta."
+   evidence="El JS de primera carga se mantiene en 140 kB gzip por ruta como máximo, comprobado en CI." /%}
+
+{% decision
+   title="Instalable, pero sin reservas offline"
+   problem="La conexión se cae a menudo, pero una reserva promete existencias que quizá ya no estén."
+   decision="Un service worker ligero: primero la red, las páginas ya vistas legibles sin conexión y la reserva solo con conexión."
+   alternatives="Encolar las reservas sin conexión y enviarlas después."
+   tradeoff="Sin conexión, el vecino puede mirar pero no reservar."
+   evidence="Sin conexión, el aviso dice cuándo se cargaron los precios en pantalla; lo extra de una primera visita son unos 50 kB." /%}
+
+## Calidad
+
+86 tests de Playwright recorren la tienda en escritorio y en un Pixel 7, con comprobaciones de accesibilidad con axe y un límite de tamaño por ruta: como máximo 140 kB de JS de primera carga (gzip) y 15 kB de CSS. Los tests unitarios corren con Vitest, y la API se prueba contra D1 y R2 locales (Miniflare).
+
+El repositorio es un monorepo pnpm en TypeScript estricto. La CI solo corre para las apps que toca un cambio, tras un único check obligatorio; `main` está protegida, así que cada pull request se mergea con la CI en verde. La tienda tiene un preview en workers.dev por cada pull request.
+
+## Qué viene después
+
+- **El catálogo real**, cuando la tienda pase a usarla, y entonces abrir la web a los buscadores.
+- **El modo oscuro**, que el sistema de diseño ya tiene y la tienda deja apagado por ahora.

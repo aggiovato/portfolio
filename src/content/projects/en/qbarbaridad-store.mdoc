@@ -1,0 +1,142 @@
+---
+slug: qbarbaridad-store
+title: Q’Barbaridad Store
+summary: The public shop of a small corner store in Cuba. Neighbours browse the catalogue, fill a basket and reserve it with an order number, then collect and pay in the shop, in CUP. Edited from the shop’s own ERP.
+tagline: Reserve from your phone, collect and pay in the shop.
+publicationStatus: draft
+projectStatus: active
+projectType: personal
+categories:
+  - React Router
+  - PWA
+  - Cloudflare Workers
+role:
+  - Product design
+  - Interface design
+  - Development
+periodLabel: December 2026 – present
+glance:
+  problem: "A two-person shop in Cuba, with power cuts, expensive mobile data and no online payments, needed a way for neighbours to see what is in stock and set it aside."
+  contribution: "Designed and built it alone, with the ERP behind it: product, visual identity, server-rendered store, API, tests and the delivery pipeline."
+  outcome:
+    - "Live on Cloudflare Workers with a demo catalogue; the real shop has not switched to it yet."
+    - "Reservations with an order number to collect and pay in CUP; no accounts and no online payment."
+    - "Installable, and pages already seen open offline with the date of their prices."
+    - "86 Playwright tests on desktop and Pixel 7, with axe and a size limit per route."
+stack:
+  - name: React Router 8
+    layer: interface
+    rationale: Framework mode with server rendering on Workers, so every product and category is a real, indexable page.
+  - name: Tailwind CSS v4
+    layer: interface
+    rationale: Fed by the shared design system’s CSS tokens, the same ones the ERP uses.
+  - name: Zod contracts
+    layer: runtime
+    rationale: The schemas shared with the API, kept in server-only modules so they never reach the browser.
+  - name: Hono API on Workers
+    layer: api
+    rationale: Reached through a service binding, Worker to Worker, with a one-minute cache.
+  - name: D1 + R2
+    layer: data
+    rationale: The catalogue lives in D1 (through Drizzle); real product photos in R2, at 256 and 512 px.
+  - name: Service worker
+    layer: infrastructure
+    rationale: Network first for pages; pages already seen open offline with a notice of when their prices were loaded.
+  - name: Cloudflare Workers
+    layer: infrastructure
+    rationale: Server rendering at the edge, plus a preview per pull request on workers.dev.
+  - name: Playwright + axe
+    layer: quality
+    rationale: End-to-end flows on desktop and Pixel 7, accessibility checks and a JS and CSS budget per route.
+cover:
+  src: ../../../assets/projects/qbarbaridad-store/cover.webp
+  alt: "The Q’Barbaridad store on desktop and phone: on the desktop, the home page with categories, the “De todo, cerca de ti” banner, the most ordered products and an empty basket; on the phone, the Alimentos category offline, under the notice “Sin conexión” with the date of its prices, and a bar with 2 items, 1,610 CUP and “Ver mi cesta”."
+  caption: "Real screens from the live demo: the scalloped awning comes from the shop’s logo, teal acts and orange sells."
+gallery:
+  - src: ../../../assets/projects/qbarbaridad-store/category-desktop.webp
+    alt: "The Alimentos category on desktop, in three columns: the category list with its counts, five products with the Ofertas and Disponibles filters and the order menu, and the empty basket on the right."
+    caption: "On desktop, three columns: categories, products and the basket, always in view."
+  - src: ../../../assets/projects/qbarbaridad-store/home-phone.webp
+    alt: "The home page on a phone: search box, basket button, category chips, the “De todo, cerca de ti” banner with its buttons and the start of “Lo más pedido”."
+    caption: "On phones, search and basket stay at the top and the categories become chips."
+  - src: ../../../assets/projects/qbarbaridad-store/reserve-phone.webp
+    alt: "The “Reservar pedido” form on a phone: name, mobile phone and an optional note, the “Confirmar reserva” button, and below it the basket with ground coffee and rice."
+    caption: "Reserving asks only who will collect: no account, and payment happens in the shop."
+  - src: ../../../assets/projects/qbarbaridad-store/offline-phone.webp
+    alt: "The Alimentos category on a phone without connection: a yellow notice says the page shows what was last loaded, with prices from 14 December at 00:36, which may have changed."
+    caption: "Offline, a page already seen still opens, and says how old its prices are."
+  - src: ../../../assets/projects/qbarbaridad-store/home-desktop.webp
+    alt: "The home page on desktop: header with search by category, the awning, the categories column, the banner with an illustrated shop basket, the most ordered products with their prices and an empty basket."
+    caption: "The home page: every product drawing is one of the shop’s own illustrations, shared with the ERP."
+links:
+  demo: https://qb-store.aggiovato.dev
+  code: https://github.com/aggiovato/q-barbaridad/tree/main/apps/store
+---
+
+## Problem
+
+Q’Barbaridad is a small corner store in Cuba, run by its owner and one assistant. Its neighbours ask the same questions every day: is there rice, how much is the coffee, can you keep me some. The usual answers, an online shop with payments or a social media catalogue, do not fit: power and connection come and go, mobile data is expensive, prices are in CUP and nobody pays online.
+
+The store answers those questions in the shop’s own terms: see what there is and what it costs, fill a basket, and reserve it with an order number that you collect and pay for in the shop.
+
+{% callout type="note" title="A demo catalogue" %}
+The store is in production with a demo catalogue: the shop has not switched to it yet, and the site stays out of search engines until it does. This case study follows the version in production.
+{% /callout %}
+
+## My contribution
+
+A personal project, designed and built alone, with Claude Code as an assistant: the product, the visual identity drawn from the shop’s logo, the server-rendered store, the API it reads, the tests and the delivery pipeline. It is one half of a system; the other half is [the shop’s ERP](/work/qbarbaridad-erp/), which the owner uses at the counter and which also edits the store.
+
+## Solution
+
+- **A catalogue to browse.** A home page with a banner, shelves and categories; a catalogue with search, filters (offers, in stock) and ordering (recommended, best sellers, price); a page per product. A product no longer sold keeps its page, marked “Ya no está disponible”, so old links still answer.
+- **Reserve, collect, pay.** The basket becomes a reservation with only a name and a phone number. The visitor gets an order number on screen and can check the order later; payment happens in the shop, in CUP.
+- **Edited from the ERP.** What the owner changes in the ERP appears in the store: prices, offers, stock, photos. The page title and description come from the product’s own fields, and a product’s address never changes once created.
+- **Light on data.** Products are shown with the shop’s own packshot illustrations; real photos are served from R2 at 256 and 512 px. The store can be installed; a first visit downloads only about 50 kB extra for it.
+- **Usable through a power cut.** Pages are asked from the network first; pages already seen open offline under a notice with the date of their prices. Reserving needs a connection, because stock has to be checked at that moment.
+- **Its own look.** The “La Libreta” direction: a scalloped awning taken from the logo, and two inks with fixed jobs, teal for actions and orange for selling.
+
+## Technical decisions
+
+{% decision
+   title="Server rendering on Workers rather than a single-page app"
+   problem="The catalogue has to be found and shared: a product page must exist as a page, with its own title and description."
+   decision="React Router 8 in framework mode, rendering every route on Cloudflare Workers."
+   alternatives="A single-page app served as static files, reading the API from the browser."
+   tradeoff="A server runtime to deploy and test, instead of static hosting."
+   evidence="Titles and descriptions come from each product’s fields; the routes are tested end to end on desktop and Pixel 7." /%}
+
+{% decision
+   title="A service binding instead of a public fetch"
+   problem="The store reads the API on every page, and the API should not be a public door to the shop’s data."
+   decision="The store’s Worker calls the API’s Worker through a service binding, with a one-minute cache."
+   alternatives="Fetching the API through its public URL."
+   tradeoff="Both Workers have to be deployed on the same Cloudflare account, and a price change can take up to a minute to show."
+   evidence="No network hop between the two Workers, and no public API URL to expose." /%}
+
+{% decision
+   title="Schemas stay on the server"
+   problem="The Zod contracts shared with the API are large, and the store has a JS budget for its first load."
+   decision="Validation lives in .server.ts modules, which never reach the browser bundle."
+   alternatives="Validating in the browser with the same schemas."
+   tradeoff="Forms rely on server validation and its answer."
+   evidence="First-load JS stays within 140 kB gzip per route, checked in CI." /%}
+
+{% decision
+   title="Installable, but no offline reservations"
+   problem="Connections drop often, but a reservation promises stock that may have gone."
+   decision="A light service worker: network first, pages already seen readable offline, reserving only online."
+   alternatives="Queueing reservations offline and sending them later."
+   tradeoff="A visitor without connection can look but not reserve."
+   evidence="Offline, the notice says when the prices on screen were loaded; the extra download for a first visit is about 50 kB." /%}
+
+## Quality
+
+86 Playwright tests run the store on desktop and on a Pixel 7, with axe accessibility checks and a size limit per route: at most 140 kB of first-load JS (gzip) and 15 kB of CSS. Unit tests run with Vitest, and the API is tested against local D1 and R2 (Miniflare).
+
+The repository is a pnpm monorepo in strict TypeScript. CI runs only for the apps a change touches, behind one required check; `main` is protected, so every pull request merges with CI green. The store gets a preview on workers.dev for each pull request.
+
+## What’s next
+
+- **The real catalogue**, when the shop switches to it, and then opening the site to search engines.
+- **Dark mode**, which the design system already has and the store keeps off for now.
