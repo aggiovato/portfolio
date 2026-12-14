@@ -1,0 +1,15 @@
+{
+  "slug": "qbarbaridad-store",
+  "status": "active",
+  "version": "0.1.0",
+  "releasedAt": "2026-12-14",
+  "links": {
+    "demo": "https://qb-store.aggiovato.dev",
+    "code": "https://github.com/aggiovato/q-barbaridad/tree/main/apps/store"
+  },
+  "source": {
+    "repository": "aggiovato/q-barbaridad",
+    "commit": "41dec0d",
+    "run": "https://github.com/aggiovato/q-barbaridad/actions/runs/49184142755"
+  }
+}
