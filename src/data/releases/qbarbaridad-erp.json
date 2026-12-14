@@ -1,0 +1,14 @@
+{
+  "slug": "qbarbaridad-erp",
+  "status": "active",
+  "version": "0.1.0",
+  "releasedAt": "2026-12-14",
+  "links": {
+    "code": "https://github.com/aggiovato/q-barbaridad/tree/main/apps/erp"
+  },
+  "source": {
+    "repository": "aggiovato/q-barbaridad",
+    "commit": "a5bfc47",
+    "run": "https://github.com/aggiovato/q-barbaridad/actions/runs/49184176348"
+  }
+}
