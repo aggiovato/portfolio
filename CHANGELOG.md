@@ -18,6 +18,12 @@ Write entries under «Unreleased» as you work; `task release:patch|minor|major`
   counter system of a small corner store in Cuba, linked to each other; in English, Spanish and
   Italian.
 
+### Fixed
+
+- Case study galleries on phones: the images form a strip that snaps one by one, so landscape and
+  portrait screenshots stay readable; the viewer fits a rotated image to the screen, swipes to the
+  previous or next image or down to close, and keeps the count and Close at the top.
+
 ---
 
 ## [3.0.0] — 2026-11-28
