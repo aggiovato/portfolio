@@ -12,6 +12,10 @@ Write entries under «Unreleased» as you work; `task release:patch|minor|major`
 
 ## [Unreleased]
 
+---
+
+## [3.1.0] — 2026-12-14
+
 ### Added
 
 - Case studies «Q’Barbaridad Store» and «Q’Barbaridad ERP»: the public shop and the offline-first
