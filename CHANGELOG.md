@@ -12,6 +12,12 @@ Write entries under «Unreleased» as you work; `task release:patch|minor|major`
 
 ## [Unreleased]
 
+### Added
+
+- Case studies «Q’Barbaridad Store» and «Q’Barbaridad ERP»: the public shop and the offline-first
+  counter system of a small corner store in Cuba, linked to each other; in English, Spanish and
+  Italian.
+
 ---
 
 ## [3.0.0] — 2026-11-28
